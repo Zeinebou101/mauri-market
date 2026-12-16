@@ -1,0 +1,49 @@
+// use prisma-8
+
+enum Role {
+  CUSTOMER
+  STORE_OWNER
+  ADMIN
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  number    String?
+  password  String
+  role      Role     @default(CUSTOMER)
+  createdAt DateTime @default(now())
+  stores    Store[]
+}
+
+model Store {
+  id          Int       @id @default(autoincrement())
+  name        String
+  email       String
+  number      String?
+  description String?
+  logo        String?
+  owner       User      @relation(fields: [ownerId], references: [id])
+  ownerId     Int
+  products    Product[]
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  products Product[]
+}
+
+model Product {
+  id          Int       @id @default(autoincrement())
+  name        String
+  price       Decimal
+  stock       Int       @default(0)
+  description String?
+  image       String?
+  store       Store     @relation(fields: [storeId], references: [id])
+  storeId     Int
+  category    Category? @relation(fields: [categoryId], references: [id])
+  categoryId  Int?
+}
