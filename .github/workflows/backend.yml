@@ -45,6 +45,10 @@ jobs:
       - name: Type check
         run: pnpm turbo run check-types --filter=backend...
 
-      # TODO (next steps):
-      # - add a "lint" script to apps/backend and run it here
-      # - add tests (e.g. vitest + supertest) and a "test" step
+      - name: Lint
+        run: pnpm turbo run lint --filter=backend
+
+      - name: Test
+        run: pnpm turbo run test --filter=backend
+
+      
