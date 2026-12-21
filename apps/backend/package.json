@@ -8,7 +8,8 @@
     "check-types": "tsc --noEmit",
     "test": "vitest run",
     "lint": "eslint .",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "start": "tsx src/index.ts"
   },
   "dependencies": {
     "@prisma/orm-family-sql": "8.0.0-rc.28",
