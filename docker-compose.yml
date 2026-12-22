@@ -1,5 +1,5 @@
 services:
-  db:
+  mauri-market-postgres:
     image: postgres:17
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
@@ -7,9 +7,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-maurimarket}
     volumes:
       - db-data:/var/lib/postgresql/data
-    # Port 5433 on your PC, so it doesn't clash with your local PostgreSQL (5432)
-    ports:
-      - "5433:5432"
+    
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-maurimarket}"]
       interval: 5s
@@ -23,10 +21,8 @@ services:
       dockerfile: apps/backend/Dockerfile
     image: mauri-market-backend
     command: ["pnpm", "prisma", "db", "init", "--no-interactive"]
-    environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-passer}@db:5432/${POSTGRES_DB:-maurimarket}
     depends_on:
-      db:
+      mauri-market-postgres:
         condition: service_healthy
     restart: "no"
 
@@ -35,8 +31,6 @@ services:
       context: .
       dockerfile: apps/backend/Dockerfile
     image: mauri-market-backend
-    environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:-maurimarket}
     ports:
       - "4000:4000"
     depends_on:

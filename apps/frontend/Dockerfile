@@ -4,8 +4,9 @@ RUN npm install -g pnpm@12.28.0
 
 WORKDIR /app
 
+ENV NODE_ENV=production
+
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY apps/backend/package.json apps/backend/
 COPY apps/frontend/package.json apps/frontend/
 COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile --filter frontend...
@@ -21,6 +22,5 @@ ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app/apps/frontend
 RUN pnpm build
 
-ENV NODE_ENV=production
 EXPOSE 3000
-CMD ["pnpm", "start"]
+ENTRYPOINT ["pnpm", "start"]

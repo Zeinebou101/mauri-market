@@ -8,11 +8,10 @@ export default function Home() {
   const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
   useEffect(() => {
-    fetch("http://localhost:4000/api/health")
+    fetch(`${API_URL}/api/health`) 
       .then((res) => res.json())
       .then((data) => setUser(data.user));
 
-    fetch(`${API_URL}/api/health`)
   }, []);
 
   return (
