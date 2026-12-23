@@ -1,0 +1,53 @@
+# Docker CI: checks that the images build and the whole stack starts.
+name: Docker CI
+
+on:
+  push:
+    branches: [main]
+    paths: &docker_paths
+      - "apps/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "docker-compose.yml"
+      - ".dockerignore"
+      - ".github/workflows/docker.yml"
+  pull_request:
+    paths: *docker_paths
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Throwaway password for the temporary CI database only
+      POSTGRES_PASSWORD: ci_password
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build images
+        run: docker compose build
+
+      - name: Start the stack (fails if the migration fails)
+        run: docker compose up -d
+
+      - name: Check backend
+        run: curl --fail --retry 15 --retry-delay 3 --retry-all-errors http://localhost:4000/api/health
+
+      - name: Check frontend
+        run: curl --fail --retry 15 --retry-delay 3 --retry-all-errors http://localhost:3000
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
+        
