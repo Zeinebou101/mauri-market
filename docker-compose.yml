@@ -20,7 +20,10 @@ services:
       context: .
       dockerfile: apps/backend/Dockerfile
     image: mauri-market-backend
+    entrypoint: []
     command: ["pnpm", "prisma", "db", "init", "--no-interactive"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@mauri-market-postgres:5432/${POSTGRES_DB:-maurimarket}
     depends_on:
       mauri-market-postgres:
         condition: service_healthy
@@ -31,6 +34,8 @@ services:
       context: .
       dockerfile: apps/backend/Dockerfile
     image: mauri-market-backend
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@mauri-market-postgres:5432/${POSTGRES_DB:-maurimarket}
     ports:
       - "4000:4000"
     depends_on:
@@ -50,3 +55,4 @@ services:
 
 volumes:
   db-data:
+ 
