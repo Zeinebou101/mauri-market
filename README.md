@@ -73,6 +73,18 @@ pnpm --filter backend dev
 
 When everything works, the home page displays **"Hello, John (john@example.com)"**, fetched from the backend and typed with the shared `User` interface.
 
+## Run with Docker
+
+Requirements: Docker Desktop.
+
+​```bash
+docker compose up --build
+​```
+
+- Frontend: http://localhost:3000
+- Backend: http://localhost:4000/api/health
+- Database: PostgreSQL, port 5433 on the host
+
 ## Available scripts
 
 Run these from the root:

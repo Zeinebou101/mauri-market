@@ -1,0 +1,58 @@
+services:
+  mauri-market-postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-maurimarket}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-maurimarket}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-shot job: creates the tables in the empty database, then exits
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    image: mauri-market-backend
+    entrypoint: []
+    command: ["pnpm", "prisma", "db", "init", "--no-interactive"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@mauri-market-postgres:5432/${POSTGRES_DB:-maurimarket}
+    depends_on:
+      mauri-market-postgres:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    image: mauri-market-backend
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@mauri-market-postgres:5432/${POSTGRES_DB:-maurimarket}
+    ports:
+      - "4000:4000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
+ 
