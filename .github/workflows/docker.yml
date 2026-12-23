@@ -50,3 +50,4 @@ jobs:
       - name: Stop the stack
         if: always()
         run: docker compose down -v
+        
