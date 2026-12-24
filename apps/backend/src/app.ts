@@ -4,11 +4,15 @@ import cors from "cors";
 import { APP_NAME } from "@repo/shared";
 import type { User } from "@repo/shared";
 import { authRouter } from "./routes/auth.js";
+import { productsRouter } from "./routes/products.js";
+import { storesRouter } from "./routes/stores.js";
 
 export const app = express();
 app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRouter);
+app.use("/api/stores", storesRouter);
+app.use("/api/products", productsRouter);
 
 app.get("/api/health", (_req, res) => {
   const user: User = {
