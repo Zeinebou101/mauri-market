@@ -27,6 +27,7 @@ jobs:
     env:
       # Throwaway password for the temporary CI database only
       POSTGRES_PASSWORD: ci_password
+      JWT_SECRET: ci_jwt_secret_not_for_production
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
