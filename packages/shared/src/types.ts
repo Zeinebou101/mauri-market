@@ -34,3 +34,8 @@ export interface Category {
 export interface CategoryWithProducts extends Category {
   products: Product[];
 }
+
+// What GET /api/stores/:id returns
+export interface StoreWithProducts extends Store {
+  products: Product[];
+}
