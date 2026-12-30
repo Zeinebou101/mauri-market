@@ -24,3 +24,13 @@ export interface Product {
   storeId: number;
   categoryId: number | null;
 }
+
+export interface Category {
+  id: number;
+  name: string;
+}
+
+// What GET /api/categories/:id returns
+export interface CategoryWithProducts extends Category {
+  products: Product[];
+}

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import type { Product, Store } from "@repo/shared";
+import type { Category, Product, Store } from "@repo/shared";
 import ProductCard from "@/components/ProductCard";
 import { apiFetch } from "@/lib/api";
+import CategoryList from "@/components/CategoryList";
 
 async function getCatalog() {
   try {
@@ -17,11 +18,20 @@ async function getCatalog() {
   }
 }
 
+async function getCategories() {
+  try {
+    return await apiFetch<Category[]>("/api/categories");
+  } catch (error) {
+    console.error("Could not load the categories:", error);
+    return null;
+  }
+}
+
 export default async function Home() {
 
    // Render on each request: the API is not running while the app is being built
   await connection();
-  const catalog = await getCatalog();
+  const [catalog, categories] = await Promise.all([getCatalog(), getCategories()]);
   const storeNames = new Map(
     catalog?.stores.map((store) => [store.id, store.name]) ?? []
   );
@@ -54,6 +64,20 @@ export default async function Home() {
               </li>
             ))}
           </ul>
+        )}
+      </section>
+
+      <section className="py-12 text-center">
+        <h2 className="text-2xl font-bold">Categories</h2>
+
+        {!categories ? (
+          <p role="alert" className="mt-8">
+            Categories could not be loaded. Please refresh the page in a moment.
+          </p>
+        ) : categories.length === 0 ? (
+          <p className="mt-8">No categories yet.</p>
+        ) : (
+          <CategoryList categories={categories} />
         )}
       </section>
     </>
