@@ -56,9 +56,20 @@ async function ownsStore(storeId: number, user: AuthUser) {
   return store?.ownerId === user.id;
 }
 
-productsRouter.get("/", async (_req, res) => {
-  const products = await db.orm.public.Product.orderBy((p) => p.id.asc()).all();
-  res.json(products);
+
+productsRouter.get("/", async (req, res) => {
+  let query = db.orm.public.Product.orderBy((p) => p.id.asc());
+
+  if (req.query["category"] !== undefined) {
+    const categoryId = toId(req.query["category"]);
+    if (!categoryId) {
+      res.status(400).json({ error: "category must be a valid id" });
+      return;
+    }
+    query = query.where({ categoryId });
+  }
+
+  res.json(await query.all());
 });
 
 productsRouter.get("/:id", async (req, res) => {
