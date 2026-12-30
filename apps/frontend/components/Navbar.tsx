@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 // import ThemeToggle from "@/components/ThemeToggle";
 import ThemeToggle from "./ThemeToggle";
+import { clearSession, useLoggedIn } from "@/lib/auth";
 
 const links = [
   { href: "/", label: "Home" },
@@ -17,6 +18,8 @@ const links = [
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const loggedIn = useLoggedIn();
+  const visibleLinks = loggedIn ? links.filter((link) => link.href !== "/login") : links;
 
   // "/stores/3" must still highlight "Stores"
   const isActive = (href: string) =>
@@ -47,7 +50,7 @@ export default function Navbar() {
           id="main-menu"
           className={`${open ? "flex" : "hidden"} w-full flex-col gap-1 pt-3 sm:ml-auto sm:flex sm:w-auto sm:flex-row sm:gap-6 sm:pt-0`}
         >
-          {links.map((link) => (
+          {visibleLinks.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
@@ -59,6 +62,20 @@ export default function Navbar() {
               </Link>
             </li>
           ))}
+          {loggedIn && (
+            <li>
+              <button
+                type="button"
+                className="block py-1 hover:text-accent"
+                onClick={() => {
+                  clearSession();
+                  setOpen(false);
+                }}
+              >
+                Log out
+              </button>
+            </li>
+          )}
         </ul>
       </nav>
     </header>
