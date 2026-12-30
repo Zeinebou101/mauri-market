@@ -57,16 +57,37 @@ async function ownsStore(storeId: number, user: AuthUser) {
 }
 
 
+// GET /api/products?search=rice&store=1&category=2 (all filters are optional)
 productsRouter.get("/", async (req, res) => {
+  const { search, store, category } = req.query;
   let query = db.orm.public.Product.orderBy((p) => p.id.asc());
 
-  if (req.query["category"] !== undefined) {
-    const categoryId = toId(req.query["category"]);
+  if (store !== undefined) {
+    const storeId = toId(store);
+    if (!storeId) {
+      res.status(400).json({ error: "store must be a valid id" });
+      return;
+    }
+    query = query.where({ storeId });
+  }
+
+  if (category !== undefined) {
+    const categoryId = toId(category);
     if (!categoryId) {
       res.status(400).json({ error: "category must be a valid id" });
       return;
     }
     query = query.where({ categoryId });
+  }
+
+  if (search !== undefined) {
+    if (typeof search !== "string") {
+      res.status(400).json({ error: "search must be a single text" });
+      return;
+    }
+    // In a LIKE pattern, % and _ are wildcards: escape them so they are searched as typed
+    const text = search.trim().replace(/[\\%_]/g, "\\$&");
+    if (text) query = query.where((p) => p.name.ilike(`%${text}%`));
   }
 
   res.json(await query.all());
