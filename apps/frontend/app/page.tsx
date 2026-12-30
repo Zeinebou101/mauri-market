@@ -1,31 +1,13 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import type { User } from "@repo/shared";
+import Link from "next/link";
 
 export default function Home() {
-  const [user, setUser] = useState<User | null>(null);
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-
-  useEffect(() => {
-    fetch(`${API_URL}/api/health`) 
-      .then((res) => res.json())
-      .then((data) => setUser(data.user));
-
-  }, []);
-
   return (
-    <main className="p-8 text-center">
-      <h1 className="text-4xl font-bold text-blue-600">
-        Frontend + Backend + Shared!
-      </h1>
-      {user ? (
-        <p className="mt-4 text-xl">
-          Hello, {user.name} ({user.email})
-        </p>
-      ) : (
-        <p className="mt-4 text-gray-500">Loading user...</p>
-      )}
-    </main>
+    <section className="py-12 text-center">
+      <h1 className="text-4xl font-bold">Welcome to mauriMarket</h1>
+      <p className="mt-4 text-lg text-muted">Products from several stores, in one place.</p>
+      <Link href="/stores" className="mt-8 inline-block rounded border border-accent px-5 py-2 font-semibold text-accent">
+        Browse stores
+      </Link>
+    </section>
   );
 }
