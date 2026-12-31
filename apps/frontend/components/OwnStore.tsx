@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { StoreWithProducts } from "@repo/shared";
-import StoreForm from "@/components/StoreForm";
 import { ApiError, apiFetch } from "@/lib/api";
 
-// Loads a store and shows its form, only to the person who owns it
-export default function EditStore({ id, token, ownerId }: { id: string; token: string; ownerId: number }) {
+type Props = {
+  id: string;
+  ownerId: number;
+  children: (store: StoreWithProducts) => ReactNode;
+};
+
+// Loads a store with its products, and shows its content only to the person who owns it
+export default function OwnStore({ id, ownerId, children }: Props) {
   const [store, setStore] = useState<StoreWithProducts | null>(null);
   const [error, setError] = useState("");
 
@@ -47,5 +52,5 @@ export default function EditStore({ id, token, ownerId }: { id: string; token: s
     );
   }
 
-  return <StoreForm token={token} store={store} />;
+  return children(store);
 }
