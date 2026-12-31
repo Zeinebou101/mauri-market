@@ -77,5 +77,11 @@ authRouter.get("/me", requireAuth, async (_req, res) => {
     res.status(404).json({ error: "User not found" });
     return;
   }
-  res.json({ id: user.id, name: user.name, email: user.email, role: user.role });
+  res.json({
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    number: user.number,
+    role: user.role,
+  });
 });

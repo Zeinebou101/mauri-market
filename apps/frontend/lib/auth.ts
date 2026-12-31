@@ -28,11 +28,12 @@ function subscribe(onChange: () => void) {
   };
 }
 
-// True when a session is saved. The API still checks the token on each protected request
-export function useLoggedIn() {
-  return useSyncExternalStore(
+// The saved session, or null. The API still checks the token on each protected request
+export function useSession(): AuthResponse | null {
+  const saved = useSyncExternalStore(
     subscribe,
-    () => localStorage.getItem(KEY) !== null,
-    () => false,
+    () => localStorage.getItem(KEY),
+    () => null,
   );
+  return saved ? (JSON.parse(saved) as AuthResponse) : null;
 }
