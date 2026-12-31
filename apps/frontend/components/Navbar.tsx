@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 // import ThemeToggle from "@/components/ThemeToggle";
 import ThemeToggle from "./ThemeToggle";
-import { clearSession, useLoggedIn } from "@/lib/auth";
+import ProfileMenu from "./ProfileMenu";
+import { useSession } from "@/lib/auth";
 
 const links = [
   { href: "/", label: "Home" },
@@ -18,8 +19,8 @@ const links = [
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const loggedIn = useLoggedIn();
-  const visibleLinks = loggedIn ? links.filter((link) => link.href !== "/login") : links;
+  const loggedIn = useSession() !== null;
+  const visibleLinks = links.filter((link) => link.href !== "/login");
 
   // "/stores/3" must still highlight "Stores"
   const isActive = (href: string) =>
@@ -27,14 +28,20 @@ export default function Navbar() {
 
   return (
     <header className="border-b border-border">
-      <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between px-4 py-3">
+      <nav className="mx-auto flex flex-wrap items-center justify-between px-4 py-3">
         <Link href="/" className="text-xl font-bold text-accent" onClick={() => setOpen(false)}>
           mauriMarket
         </Link>
 
         {/* Visible on mobile and desktop; placed after the links on desktop */}
-        <div className="flex gap-2 sm:order-last sm:ml-6">
+        <div className="flex items-center gap-2 sm:order-last sm:ml-6">
           <ThemeToggle />
+          <ProfileMenu />
+          {!loggedIn && (
+            <Link href="/login" className="order-last ml-4 py-1 hover:text-accent" onClick={() => setOpen(false)}>
+              Log in
+            </Link>
+          )}
           <button
             type="button"
             className="rounded border border-border px-3 py-1 sm:hidden"
@@ -62,20 +69,6 @@ export default function Navbar() {
               </Link>
             </li>
           ))}
-          {loggedIn && (
-            <li>
-              <button
-                type="button"
-                className="block py-1 hover:text-accent"
-                onClick={() => {
-                  clearSession();
-                  setOpen(false);
-                }}
-              >
-                Log out
-              </button>
-            </li>
-          )}
         </ul>
       </nav>
     </header>
