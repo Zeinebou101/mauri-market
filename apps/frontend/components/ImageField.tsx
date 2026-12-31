@@ -42,7 +42,11 @@ export default function ImageField({ token, name, label, defaultValue }: Props) 
       body.append("file", file);
 
       const res = await fetch(uploadUrl, { method: "POST", body });
-      if (!res.ok) throw new Error(`Upload failed (${res.status})`);
+      if (!res.ok) {
+        const details = await res.json().catch(() => null);
+        console.error("Cloudinary upload failed:", res.status, details?.error?.message);
+        throw new Error(`Upload failed (${res.status})`);
+      }
       const { secure_url } = (await res.json()) as { secure_url: string };
       // Asks for a smaller, compressed copy: this uses less of the free monthly credits
       setUrl(secure_url.replace("/image/upload/", "/image/upload/c_limit,w_1200,q_auto,f_auto/"));
@@ -64,14 +68,21 @@ export default function ImageField({ token, name, label, defaultValue }: Props) 
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt="" className="mt-2 h-32 w-32 rounded-lg border border-border object-cover" />
       )}
-      <input
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        aria-label={`Upload: ${label}`}
-        disabled={uploading}
-        onChange={upload}
-        className="mt-2 w-full text-sm"
-      />
+      <label
+            className={`mt-2 block w-fit rounded border border-border text-accent px-4 py-2 text-sm font-medium focus-within:ring-2 ${
+                uploading ? "cursor-wait opacity-50" : "cursor-pointer hover:underline"
+            }`}
+            >
+            Choose an image
+            <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-label={`Upload: ${label}`}
+                disabled={uploading}
+                onChange={upload}
+                className="sr-only"
+            />
+      </label>
       <input
         ref={link}
         name={name}
