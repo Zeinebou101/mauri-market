@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { Store } from "@repo/shared";
+import ImageField from "@/components/ImageField";
 import { ApiError, apiFetch } from "@/lib/api";
 import { clearSession } from "@/lib/auth";
 
@@ -53,10 +54,7 @@ export default function StoreForm({ token, store }: { token: string; store?: Sto
         Description (optional)
         <textarea name="description" rows={4} defaultValue={store?.description ?? ""} className={field} />
       </label>
-      <label>
-        Logo link (optional)
-        <input name="logo" type="url" placeholder="https://..." defaultValue={store?.logo ?? ""} className={field} />
-      </label>
+      <ImageField token={token} name="logo" label="Logo" defaultValue={store?.logo} />
 
       {error && (
         <p role="alert" className="text-sm font-medium">

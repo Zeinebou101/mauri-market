@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import type { Category, Product } from "@repo/shared";
+import ImageField from "@/components/ImageField";
 import { ApiError, apiFetch } from "@/lib/api";
 import { clearSession } from "@/lib/auth";
 
@@ -121,10 +122,7 @@ export default function ProductForm({ token, storeId, product }: Props) {
         Description (optional)
         <textarea name="description" rows={4} defaultValue={product?.description ?? ""} className={field} />
       </label>
-      <label>
-        Image link (optional)
-        <input name="image" type="url" placeholder="https://..." defaultValue={product?.image ?? ""} className={field} />
-      </label>
+      <ImageField token={token} name="image" label="Product image" defaultValue={product?.image} />
 
       {error && (
         <p role="alert" className="text-sm font-medium">
