@@ -37,3 +37,12 @@ export function useSession(): AuthResponse | null {
   );
   return saved ? (JSON.parse(saved) as AuthResponse) : null;
 }
+
+// False on the server and during the first render, when the saved session cannot be read yet
+export function useHydrated(): boolean {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+}

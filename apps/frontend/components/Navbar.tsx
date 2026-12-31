@@ -19,8 +19,10 @@ const links = [
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const loggedIn = useSession() !== null;
+  const session = useSession();
+  const loggedIn = session !== null;
   const visibleLinks = links.filter((link) => link.href !== "/login");
+  if (session?.user.role === "STORE_OWNER") visibleLinks.push({ href: "/dashboard", label: "Dashboard" });
 
   // "/stores/3" must still highlight "Stores"
   const isActive = (href: string) =>
