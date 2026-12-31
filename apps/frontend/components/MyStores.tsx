@@ -51,6 +51,9 @@ export default function MyStores({ ownerId }: { ownerId: number }) {
               <StoreLogo store={store} />
               <h2 className="mt-3 text-lg font-semibold break-words">{store.name}</h2>
               <p className="mt-3 flex justify-center gap-6">
+                <Link href={`/dashboard/stores/${store.id}/products`} className="text-accent hover:underline">
+                  Products
+                </Link>
                 <Link href={`/dashboard/stores/${store.id}`} className="text-accent hover:underline">
                   Edit
                 </Link>
