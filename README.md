@@ -85,6 +85,16 @@ docker compose up --build
 - Backend: http://localhost:4000/api/health
 - Database: PostgreSQL, port 5433 on the host
 
+## Image upload
+
+Product images and store logos are stored on [Cloudinary](https://cloudinary.com) (free plan).
+
+1. Create a free account and copy the cloud name, API key and API secret from the dashboard.
+2. Add `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to `apps/backend/.env` (and to the `.env` at the root for Docker).
+3. Restart the backend.
+
+Without these values the app still works: images can be added as links.
+
 ## Available scripts
 
 Run these from the root:
