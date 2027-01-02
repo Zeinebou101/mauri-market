@@ -6,6 +6,7 @@
   --muted: #5f6368;
   --border: #e5e7eb;
   --accent: #047857;
+  --danger: #dc2626; /* red-600 */
   color-scheme: light;
 }
 
@@ -15,6 +16,7 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-danger: var(--danger);
 }
 
 /* Dark colours: from the system setting, unless the user chose "light" */
@@ -25,6 +27,7 @@
     --muted: #a1a1aa;
     --border: #27272a;
     --accent: #34d399;
+    --danger: #ef4444; /* red-500 */
     color-scheme: dark;
   }
 
@@ -44,6 +47,7 @@
   --muted: #a1a1aa;
   --border: #27272a;
   --accent: #34d399;
+  --danger: #ef4444; /* red-500 */
   color-scheme: dark;
 }
 
