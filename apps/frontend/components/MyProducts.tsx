@@ -69,7 +69,7 @@ export default function MyProducts({ store, token }: { store: StoreWithProducts;
                 <button
                   type="button"
                   disabled={deleting !== null}
-                  className="text-red-600 hover:underline disabled:opacity-50"
+                  className="text-danger hover:underline disabled:opacity-50"
                   onClick={() => remove(product)}
                 >
                   {deleting === product.id ? "Deleting..." : "Delete"}

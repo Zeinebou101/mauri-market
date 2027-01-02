@@ -55,3 +55,19 @@ categoriesRouter.put("/:id", requireAuth, onlyAdmin, async (req, res) => {
   }
   res.json(await db.orm.public.Category.where({ id: category.id }).update({ name }));
 });
+
+// Deletes a category. Its products are kept, without a category
+categoriesRouter.delete("/:id", requireAuth, onlyAdmin, async (req, res) => {
+  const id = toId(req.params["id"]);
+  const category = id ? await db.orm.public.Category.where({ id }).first() : null;
+  if (!category) {
+    res.status(404).json({ error: "Category not found" });
+    return;
+  }
+  // Both changes succeed together, or neither does
+  await db.transaction(async (tx) => {
+    await tx.orm.public.Product.where({ categoryId: category.id }).updateAndCount({ categoryId: null });
+    await tx.orm.public.Category.where({ id: category.id }).delete();
+  });
+  res.status(204).end();
+});
